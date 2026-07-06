@@ -1,0 +1,349 @@
+<div class="space-y-6 animate-fadeIn">
+  
+  <!-- Page Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h1 class="text-xl font-bold tracking-tight text-zinc-900 dark:text-white">Registros de Bitácoras</h1>
+      <p class="text-xs text-zinc-500 mt-1">Crea, edita, filtra y administra las bitácoras del sistema en tiempo real.</p>
+    </div>
+    
+    <button 
+      (click)="openAddModal()" 
+      class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-500 shadow-sm hover:shadow-md hover:shadow-indigo-500/10 focus:outline-hidden transition-all duration-200">
+      <svg class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+      </svg>
+      Nuevo Registro
+    </button>
+  </div>
+
+  <!-- FILTERS & SEARCH -->
+  <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/85 p-4 flex flex-col md:flex-row items-center justify-between gap-4">
+    <!-- Search Bar -->
+    <div class="relative w-full md:max-w-xs">
+      <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-zinc-400 pointer-events-none">
+        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+      </span>
+      <input 
+        type="text" 
+        [value]="searchQuery()"
+        (input)="onSearchChange($event)"
+        placeholder="Buscar por título o descripción..." 
+        class="block w-full pl-9 pr-4 py-2 bg-zinc-50 dark:bg-zinc-950/50 border border-zinc-200 dark:border-zinc-800 rounded-xl text-xs text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition-all duration-200"
+      />
+    </div>
+
+    <!-- Category Pills -->
+    <div class="flex items-center gap-1.5 overflow-x-auto w-full md:w-auto pb-2 md:pb-0">
+      @for (cat of categories; track cat) {
+        <button 
+          (click)="selectCategory(cat)"
+          [class.bg-indigo-600]="selectedCategory() === cat"
+          [class.text-white]="selectedCategory() === cat"
+          [class.bg-zinc-50]="selectedCategory() !== cat"
+          [class.dark:bg-zinc-850]="selectedCategory() !== cat"
+          [class.text-zinc-600]="selectedCategory() !== cat"
+          [class.dark:text-zinc-400]="selectedCategory() !== cat"
+          [class.border]="selectedCategory() !== cat"
+          [class.border-zinc-200/60]="selectedCategory() !== cat"
+          [class.dark:border-zinc-800/60]="selectedCategory() !== cat"
+          class="px-3.5 py-1.5 rounded-lg text-xs font-semibold hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors whitespace-nowrap">
+          {{ cat }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- TABLE LIST -->
+  <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/85 shadow-xs overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="border-b border-zinc-100 dark:border-zinc-800/50 bg-zinc-50/50 dark:bg-zinc-900/50">
+            <th class="py-3 px-5 text-xs font-medium text-zinc-500 dark:text-zinc-400">Título</th>
+            <th class="py-3 px-4 text-xs font-medium text-zinc-500 dark:text-zinc-400">Categoría</th>
+            <th class="py-3 px-4 text-xs font-medium text-zinc-500 dark:text-zinc-400">Prioridad</th>
+            <th class="py-3 px-4 text-xs font-medium text-zinc-500 dark:text-zinc-400">Usuario</th>
+            <th class="py-3 px-4 text-xs font-medium text-zinc-500 dark:text-zinc-400">Fecha</th>
+            <th class="py-3 px-5 text-xs font-medium text-zinc-500 dark:text-zinc-400 text-right">Acciones</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-zinc-50 dark:divide-zinc-800/40">
+          @for (log of filteredBitacoras(); track log.id) {
+            <tr class="hover:bg-zinc-50/50 dark:hover:bg-zinc-800/10 transition-colors">
+              <td class="py-4 px-5">
+                <span class="font-semibold text-zinc-900 dark:text-white block text-sm">{{ log.titulo }}</span>
+                <span class="text-xs text-zinc-500 line-clamp-1 mt-0.5 max-w-sm">{{ log.descripcion }}</span>
+              </td>
+              <td class="py-4 px-4 text-xs text-zinc-650 dark:text-zinc-400">
+                <span class="px-2.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 font-medium">
+                  {{ log.categoria }}
+                </span>
+              </td>
+              <td class="py-4 px-4 text-xs">
+                @switch (log.prioridad) {
+                  @case ('Alta') {
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-md font-semibold text-[10px] bg-red-50 text-red-700 dark:bg-red-950/30 dark:text-red-400 border border-red-150 dark:border-red-900/30">
+                      Alta
+                    </span>
+                  }
+                  @case ('Media') {
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-md font-semibold text-[10px] bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-400 border border-amber-150 dark:border-amber-900/30">
+                      Media
+                    </span>
+                  }
+                  @case ('Baja') {
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-md font-semibold text-[10px] bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700/60">
+                      Baja
+                    </span>
+                  }
+                }
+              </td>
+              <td class="py-4 px-4 text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                {{ log.usuario }}
+              </td>
+              <td class="py-4 px-4 text-xs text-zinc-500">
+                {{ formatFullDate(log.fecha) }}
+              </td>
+              <td class="py-4 px-5 text-right text-xs">
+                <div class="inline-flex items-center gap-1.5">
+                  <!-- View Details -->
+                  <button 
+                    (click)="viewDetails(log)"
+                    title="Detalles"
+                    class="p-1.5 rounded-lg border border-zinc-250 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-500 hover:text-indigo-600 transition-colors">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                    </svg>
+                  </button>
+
+                  <!-- Edit -->
+                  <button 
+                    (click)="openEditModal(log)"
+                    title="Editar"
+                    class="p-1.5 rounded-lg border border-zinc-250 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-500 hover:text-amber-600 transition-colors">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                  </button>
+
+                  <!-- Delete -->
+                  <button 
+                    (click)="deleteLog(log.id!)"
+                    title="Eliminar"
+                    class="p-1.5 rounded-lg border border-zinc-250 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-500 hover:text-red-500 transition-colors">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="py-12 text-center text-sm text-zinc-500">
+                <div class="flex flex-col items-center justify-center">
+                  <svg class="h-8 w-8 text-zinc-400 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <span>No se encontraron bitácoras que coincidan con la búsqueda.</span>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ADD / EDIT MODAL -->
+  @if (isModalOpen()) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/40 backdrop-blur-xs px-4 animate-fadeIn">
+      <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-xl max-w-lg w-full overflow-hidden">
+        
+        <!-- Header -->
+        <div class="px-6 py-4 border-b border-zinc-150 dark:border-zinc-800/80 flex items-center justify-between">
+          <h3 class="text-base font-bold text-zinc-900 dark:text-white">
+            {{ isEditMode() ? 'Editar Registro' : 'Nuevo Registro de Bitácora' }}
+          </h3>
+          <button 
+            (click)="closeModal()"
+            class="text-zinc-400 hover:text-zinc-500 dark:hover:text-zinc-300">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Form Body -->
+        <form (ngSubmit)="saveLog()" class="p-6 space-y-4">
+          <!-- Title -->
+          <div>
+            <label for="titulo" class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1.5">Título del Registro</label>
+            <input 
+              type="text" 
+              id="titulo" 
+              name="titulo"
+              required 
+              [(ngModel)]="formTitulo"
+              placeholder="e.g. Copia de Seguridad Exitosa"
+              class="block w-full px-3.5 py-2 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl text-sm text-zinc-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+            />
+          </div>
+
+          <!-- Description -->
+          <div>
+            <label for="descripcion" class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1.5">Detalles / Descripción</label>
+            <textarea 
+              id="descripcion" 
+              name="descripcion"
+              required 
+              rows="4"
+              [(ngModel)]="formDescripcion"
+              placeholder="Describe detalladamente los eventos ocurridos..."
+              class="block w-full px-3.5 py-2 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl text-sm text-zinc-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+            ></textarea>
+          </div>
+
+          <!-- Category and Priority -->
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label for="categoria" class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1.5">Categoría</label>
+              <select 
+                id="categoria" 
+                name="categoria"
+                [(ngModel)]="formCategoria"
+                class="block w-full px-3.5 py-2 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl text-sm text-zinc-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600">
+                <option value="General">General</option>
+                <option value="Mantenimiento">Mantenimiento</option>
+                <option value="Desarrollo">Desarrollo</option>
+                <option value="Seguridad">Seguridad</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="prioridad" class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1.5">Prioridad</label>
+              <select 
+                id="prioridad" 
+                name="prioridad"
+                [(ngModel)]="formPrioridad"
+                class="block w-full px-3.5 py-2 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl text-sm text-zinc-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600">
+                <option value="Baja">Baja</option>
+                <option value="Media">Media</option>
+                <option value="Alta">Alta</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="pt-4 border-t border-zinc-150 dark:border-zinc-800/80 flex items-center justify-end gap-3">
+            <button 
+              type="button" 
+              (click)="closeModal()"
+              class="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
+              Cancelar
+            </button>
+            <button 
+              type="submit" 
+              [disabled]="!formTitulo.trim() || !formDescripcion.trim()"
+              class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 disabled:bg-indigo-600/50 transition-colors">
+              Guardar Cambios
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- DETAILS DRAWER / MODAL -->
+  @if (selectedLog() && !isEditMode()) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/40 backdrop-blur-xs px-4 animate-fadeIn">
+      <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-xl max-w-lg w-full overflow-hidden">
+        
+        <!-- Header -->
+        <div class="px-6 py-4 border-b border-zinc-150 dark:border-zinc-800/80 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <h3 class="text-base font-bold text-zinc-900 dark:text-white">
+              Detalle del Registro
+            </h3>
+            @switch (selectedLog()?.prioridad) {
+              @case ('Alta') {
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[9px] font-semibold bg-red-50 text-red-750 dark:bg-red-950/30 dark:text-red-400 border border-red-100">
+                  Alta
+                </span>
+              }
+              @case ('Media') {
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[9px] font-semibold bg-amber-50 text-amber-750 dark:bg-amber-950/30 dark:text-amber-400 border border-amber-100">
+                  Media
+                </span>
+              }
+              @case ('Baja') {
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[9px] font-semibold bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                  Baja
+                </span>
+              }
+            }
+          </div>
+          <button 
+            (click)="clearSelectedLog()"
+            class="text-zinc-400 hover:text-zinc-500 dark:hover:text-zinc-300">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Body -->
+        <div class="p-6 space-y-5">
+          <div>
+            <span class="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider block">Título</span>
+            <span class="text-sm font-semibold text-zinc-900 dark:text-white block mt-1">{{ selectedLog()?.titulo }}</span>
+          </div>
+
+          <div>
+            <span class="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider block">Descripción Detallada</span>
+            <div class="mt-1.5 p-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/60 dark:border-zinc-850 rounded-xl text-xs text-zinc-750 dark:text-zinc-300 leading-relaxed max-h-48 overflow-y-auto whitespace-pre-line">
+              {{ selectedLog()?.descripcion }}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <span class="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider block">Categoría</span>
+              <span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                {{ selectedLog()?.categoria }}
+              </span>
+            </div>
+
+            <div>
+              <span class="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider block">Fecha y Hora</span>
+              <span class="text-xs text-zinc-650 dark:text-zinc-300 block mt-1.5 font-medium">
+                {{ formatFullDate(selectedLog()?.fecha || '') }}
+              </span>
+            </div>
+          </div>
+
+          <div class="pt-2">
+            <span class="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider block">Registrado por</span>
+            <span class="text-xs text-zinc-750 dark:text-zinc-300 block mt-1.5 font-medium">
+              {{ selectedLog()?.usuario }}
+            </span>
+          </div>
+
+          <!-- Actions -->
+          <div class="pt-4 border-t border-zinc-150 dark:border-zinc-800/80 flex items-center justify-end">
+            <button 
+              type="button" 
+              (click)="clearSelectedLog()"
+              class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-zinc-800 dark:bg-zinc-700 hover:bg-zinc-750 dark:hover:bg-zinc-650 transition-colors">
+              Cerrar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

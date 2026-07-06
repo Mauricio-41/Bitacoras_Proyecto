@@ -74,8 +74,12 @@ WSGI_APPLICATION = 'bitácoras.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': 'proyecto_bitacoras',
+        'USER': 'mauricio',
+        'PASSWORD': 'napo1985',
+        'HOST': 'localhost',
+        'PORT': '5432',
     }
 }
 
